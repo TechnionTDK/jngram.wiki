@@ -87,3 +87,4 @@ public List<String> tag(Span s){
 *NOTICE* that the Config.java file contains different configuration parameters which the user may change and perhaps find the ideal configuration.
  
 ## TopDown vs. ButtomUp
+![compare](https://github.com/TechnionTDK/spanthera/blob/master/Images_Or_vita/compare.png)
