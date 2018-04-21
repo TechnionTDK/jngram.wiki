@@ -1,7 +1,10 @@
 # **General Description**
 Our goal was to present and execute an alternative algorithm to tag psukim in texts.
+
 The current algorithm was based on Bottom Up and merge approach while our algorithm uses the Top down and intersect approach.
+
 The second part of out project was to run the algorithm on Spark- distributed platform to execrate run time execution.
+
 Also, to make it possible to run all tag algorithm we wanted to make it as much as general as possible.
 
 # **TopDown Algorithm**
@@ -11,10 +14,12 @@ The algorithm extract from the text all n-grams from 14-grams to 2-grams and the
 We divided the n-grams to 3 ranges while in each range we deal slightly different.
 
 For all n-grams we apply the “Search and tag” algorithm:
-1. Search and try to find tags in this order:
-Search the n-gram sequence precisely in Tanach index- we may find more than one match.
-Search with levinstein distance of size 1 for each long enough word- If we found tags after this steps we filter the ones with unlikely letters switch (like ט and צ).2
 
+1. Search and try to find tags in this order:
+
+    * Search the n-gram sequence precisely in Tanach index- we may find more than one match.
+
+    * Search with Levinstein distance of size 1 for each long enough word- If we found tags after this steps we filter the ones with unlikely letters switch.
 
 ```java
 private List<Document> searchByAllMeans(Span s, String text) {
@@ -158,7 +163,19 @@ All you need to do is follow these steps to adjust the code to the desired tagge
 
 4. Run the app as described in "Run the app on spark" section above.
 
-    
+# **Future work suggestions**
+
+There are thing other project can do as a follow up to this one:
+1. Build a parameters tuning program.
+
+2. Apply usage with Corpus (common words in language vocabulary)
+
+3. Combine both algorithms
+
+4. Optimization of run time.
+
+5. Make spark app even more general not just for taggers but to any process that we want to run it on.
+   
 
 
 
