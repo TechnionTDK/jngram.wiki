@@ -84,14 +84,14 @@ public List<String> tag(Span s){
 ```
 *NOTICE* that the Config.java file contains different configuration parameters which the user may change and perhaps find the ideal configuration.
  
-## TopDown vs. ButtomUp
+### TopDown vs. ButtomUp
 ![compare](https://github.com/TechnionTDK/spanthera/blob/master/Images_Or_vita/compareTopDOwn.png)
 
 As we can see that the ButtomUp Algorithm run time is a lot faster due to searching for all bi-grams only while the top down searches a lot bigger n-grams.
 Besides the run time both Algorithms give pretty similar outcome with a slight advantage to BottomUp.
 
 # Spark
-Now we will descibe how to run the app on spark master.
+### Run the app on spark
 
 1. First we setup work environment for spark and HDFS follow the steps here: jbs-spark-java/Documentation/JBS-SPARK.pdf.
     
@@ -110,6 +110,53 @@ Now we will descibe how to run the app on spark master.
 4. Run the jar file with this command:
 
     */usr/local/spark/bin/spark-submit --class "apps.jbsmekorot2spark.jbsmekorotApp" --master spark://tdkstdsparkmaster:7077 ./target/spanthera-1.0-jar-with-dependencies.jar `<path to hdfs input files directory- should be without nested dirs>`  `<path to local index files>` `<local path to output folder>`*
+
+### JbsSparkMekorot app on spark
+
+To connect the code to spark execution we needed to use spark API in our code:
+
+```java
+public TaggerOutput findPsukimInDirectoryAux(String dirInputPath, String indexPath)  {
+
+        TaggerOutput outputJson = new TaggerOutput();
+        String inputFile= dirInputPath + "/*.json.spark";
+        JavaRDD<Row> javaRDD = this.sparkSession.read().json(inputFile).javaRDD();
+        JavaRDD<List<Row>> matches = javaRDD.map(x->findPsukimInJson(x,indexPath));
+        List<List<Row>> outPutJsonsList = matches.collect();
+        List<List<Row>> outPutJsonsListNotEmpty = CollectNonEmpty(outPutJsonsList);
+        HashMap<String, TaggedSubject> taggedSubjectsMap = FormatOutput(outPutJsonsListNotEmpty);
+
+        for(TaggedSubject taggedSubject : taggedSubjectsMap.values()){
+            outputJson.addTaggedSubject(taggedSubject);
+        }
+        return outputJson;
+    }
+```
+
+Spark managed to significantly reduce the run time- from 12:58 min on a regular 32GB RAM machine to 04:11 min while running on 3 slaves and a master of spark.
+
+By using Spark platform we reduced the run time by 67%!
+
+### Running other tagger apps on spark
+
+It's easy to use JbsSparkMekorot on other taggers.
+
+All you need to do is follow these steps to adjust the code to the desired tagger:
+
+1. Make sure that the hdfs port is correct 
+
+    ![tdkPort](https://github.com/TechnionTDK/spanthera/blob/master/Images_Or_vita/tdkPort.png)
+
+2. Implement another contractor on your tagger that recieves the tanach index local path, since now we need to read it in each slave:
+
+    ![new_ctor](https://github.com/TechnionTDK/spanthera/blob/master/Images_Or_vita/new_ctor.png)
+
+3. Change the function that you call in findPsulin method to the desired one:
+
+    ![exec](https://github.com/TechnionTDK/spanthera/blob/master/Images_Or_vita/executeOtherTagger.png)
+
+4. Run the app as described in "Run the app on spark" section above.
+
     
 
 
