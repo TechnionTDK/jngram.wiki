@@ -85,7 +85,7 @@ public List<String> tag(Span s){
 *NOTICE* that the Config.java file contains different configuration parameters which the user may change and perhaps find the ideal configuration.
  
 ## TopDown vs. ButtomUp
-![compare](https://github.com/TechnionTDK/spanthera/blob/master/Images_Or_vita/compare.png)
+![compare](https://github.com/TechnionTDK/spanthera/blob/master/Images_Or_vita/compareTopDOwn.png)
 
 As we can see that the ButtomUp Algorithm run time is a lot faster due to searching for all bi-grams only while the top down searches a lot bigger n-grams.
 Besides the run time both Algorithms give pretty similar outcome with a slight advantage to BottomUp.
