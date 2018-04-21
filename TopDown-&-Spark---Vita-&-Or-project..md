@@ -91,10 +91,26 @@ As we can see that the ButtomUp Algorithm run time is a lot faster due to search
 Besides the run time both Algorithms give pretty similar outcome with a slight advantage to BottomUp.
 
 # Spark
-First we setup work environment by following the steps here: jbs-spark-java/Documentation/JBS-SPARK.pdf.
+Now we will descibe how to run the app on spark master.
 
-Beacuse we're working with Lucene index we had trouble loading the index from HDFS files so we worked around it by placing the index files on every slaves local File System.
+1. First we setup work environment for spark and HDFS follow the steps here: jbs-spark-java/Documentation/JBS-SPARK.pdf.
+    
+    *NOTICE:* you need to setup spark (get masters and slaves) , setup hadoop on master, run the script on the desired text to make it "sparkable" and then move this new file into hdfs.
 
-*NOTICE* the files need to be located on the same path in every slave and in master, and needs to be relative to the project. 
+2. Because we're working with Lucene index we had trouble loading the index from HDFS files so we worked around it by placing the index files on every slaves local File System.
 
-*Example*: we located the files on master at  */home/svitak/gitProjects/spanthera/tools/luceneIndex/tanach/* and it's the same path in slaves also.
+     * the files need to be located on the same path in every slave and in master, and needs to be relative to the project. 
+
+     * *Example*: we located the files on master at  */home/svitak/gitProjects/spanthera/tools/luceneIndex/tanach/* and it's the same path in slaves also.
+3. git pull the repository on master and build JbsSparkMekorot App by using this command:
+
+    *mvn clean install -DskipTests*
+
+    this command will create a jar file that you will run.
+4. Run the jar file with this command:
+
+    */usr/local/spark/bin/spark-submit --class "apps.jbsmekorot2spark.jbsmekorotApp" --master spark://tdkstdsparkmaster:7077 ./target/spanthera-1.0-jar-with-dependencies.jar `<path to hdfs input files directory- should be without nested dirs>`  `<path to local index files>` `<local path to output folder>`*
+    
+
+
+
