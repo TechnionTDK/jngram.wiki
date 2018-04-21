@@ -151,7 +151,7 @@ All you need to do is follow these steps to adjust the code to the desired tagge
 
 1. Make sure that the hdfs port is correct 
 
-    ![tdkPort](https://github.com/TechnionTDK/spanthera/blob/master/Images_Or_vita/tdkPort.png)
+    ![tdkPort](https://github.com/TechnionTDK/spanthera/blob/master/Images_Or_vita/HdfsPort.png)
 
 2. Implement another contractor on your tagger that recieves the tanach index local path, since now we need to read it in each slave:
 
