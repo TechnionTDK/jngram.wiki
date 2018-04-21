@@ -132,12 +132,13 @@ public TaggerOutput findPsukimInDirectoryAux(String dirInputPath, String indexPa
         return outputJson;
     }
 ```
+### TopDown algorithm execution on spark
 
 Spark managed to significantly reduce the run time- from 12:58 min on a regular 32GB RAM machine to 04:11 min while running on 3 slaves and a master of spark.
 
 By using Spark platform we reduced the run time by 67%!
 
-### Running other tagger apps on spark
+### Running other taggers on spark
 
 It's easy to use JbsSparkMekorot on other taggers.
 
