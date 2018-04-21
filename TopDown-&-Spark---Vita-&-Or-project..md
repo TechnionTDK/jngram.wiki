@@ -4,8 +4,6 @@ The current algorithm was based on Bottom Up and merge approach while our algori
 The second part of out project was to run the algorithm on Spark- distributed platform to execrate run time execution.
 Also, to make it possible to run all tag algorithm we wanted to make it as much as general as possible.
 
-to understand how to setup spark on your machine see: jbs-spark-java/Documentation/JBS-SPARK.pdf
-
 # **TopDown Algorithm**
 
 The algorithm extract from the text all n-grams from 14-grams to 2-grams and then searching for a match in a top down maner (big n-grams to small ones).
@@ -88,3 +86,12 @@ public List<String> tag(Span s){
  
 ## TopDown vs. ButtomUp
 ![compare](https://github.com/TechnionTDK/spanthera/blob/master/Images_Or_vita/compare.png)
+
+As we can see that the ButtomUp Algorithm run time is a lot faster due to searching for all bi-grams only while the top down searches a lot bigger n-grams.
+Besides the run time both Algorithms give pretty similar outcome with a slight advantage to BottomUp.
+
+# Spark
+First we setup work environment by following the steps here: jbs-spark-java/Documentation/JBS-SPARK.pdf
+Beacuse we're working with Lucene index we had trouble loading the index from HDFS files so we worked around it by placing the index files on every slaves local File System.
+*NOTICE* the files need to be located on the same path in every slave and in master, and needs to be relative to the project. 
+*Example*: we located the files on master at  */home/svitak/gitProjects/spanthera/tools/luceneIndex/tanach/* and it's the same path in slaves also.
