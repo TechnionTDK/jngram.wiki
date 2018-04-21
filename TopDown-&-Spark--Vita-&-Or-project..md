@@ -1,0 +1,88 @@
+# **General Description**
+Our goal was to present and execute an alternative algorithm to tag psukim in texts.
+The current algorithm was based on Bottom Up and merge approach while our algorithm uses the Top down and intersect approach.
+The second part of out project was to run the algorithm on Spark- distributed platform to execrate run time execution.
+Also, to make it possible to run all tag algorithm we wanted to make it as much as general as possible.
+
+to understand how to setup spark on your machine see: jbs-spark-java/Documentation/JBS-SPARK.pdf
+
+# **TopDown Algorithm**
+
+The algorithm extract from the text all n-grams from 14-grams to 2-grams and then searching for a match in a top down maner (big n-grams to small ones).
+
+We divided the n-grams to 3 ranges while in each range we deal slightly different.
+
+For all n-grams we apply the “Search and tag” algorithm:
+1. Search and try to find tags in this order:
+Search the n-gram sequence precisely in Tanach index- we may find more than one match.
+Search with levinstein distance of size 1 for each long enough word- If we found tags after this steps we filter the ones with unlikely letters switch (like ט and צ).2
+
+
+```java
+private List<Document> searchByAllMeans(Span s, String text) {
+        //1.exact in tanach
+        List<Document>  docs= tanach.searchExactInText(text);
+        if(docs.size()==0){
+                //2. Fuzzy in Tanach
+                docs= tanach.searchFuzzyInTextRestriction(s.getTextFormatted() , Config.MAX_EDITS , Config.MIN_WORD_LENGTH_FOR_FUZZY);
+                if(docs.size()==0){
+                    if (s.getStringExtra(AddTextWithShemAdnutTopDown.ADNUT_TEXT) != null)
+                        docs = tanach.searchFuzzyInTextRestriction(s.getStringExtra(AddTextWithShemAdnutTopDown.ADNUT_TEXT), Config.MAX_EDITS, Config.MIN_WORD_LENGTH_FOR_FUZZY);
+                }
+                docs = filterOutExtremeEdits(docs,s);
+        }
+        return docs;
+    }
+```
+2. Mark the indexes of the n-grams if we found a tag so we won’t search the intersecting and sub n-grams.
+```java
+private void markSpanSegment(int spanStart , int spanSize){
+        for(int i = spanStart; i <= spanStart+ spanSize-1 ; i++){
+            textCoveredBySpans[i] = true;
+        }
+```
+
+In each range of n-grams we deal slightly different:
+1. First range- long n-grams:
+    * “Search and tag”.
+2. Second range- medium length n-grams:
+    * “Search and tag”.
+    * Filter by context- give score to tags if other longer n-grams was already tagged the same previously in text according to distance.
+    * If context was found we keep the tag with the highest score and discard the others, else  we **keep** the tags.
+3. Last range- short n-grams:
+    * "Search and tag”
+    * Filter by context as in 2.2
+    * If context was found we keep the tag with the highest score and discard the others, else  we **discard** the tags.
+
+here is the tag method that handles all the layers:
+```java
+public List<String> tag(Span s){
+        String text= s.getTextFormatted();
+        List<String> results = null;
+
+        // formatting may reduce the size of the span to 1, which causes the fuzzy search to fail.
+        if (text.split("\\s+").length == 1)
+            return new ArrayList<>();
+
+        if(s.size() <= Config.MAXIMAL_PASUK_LENGTH && s.size() >= Config.SPAN_SIZE_LAYER_1){
+            results= HandleFirstLayerSpans(s, text);
+
+        }
+        if(s.size() <= Config.SPAN_SIZE_LAYER_1 - 1 && s.size() >= Config.SPAN_SIZE_LAYER_2){
+            results= HandleSecondLayerSpans(s, text);
+
+        }
+        if(s.size() <= Config.SPAN_SIZE_LAYER_2 - 1 && s.size() >= Config.SPAN_SIZE_LAYER_3){
+            results= HandleThirdLayerSpans(s, text);
+        }
+        if(results!=null)
+        {
+            contextFinder.insertTags(s, results);
+            return results;
+        }
+        System.out.println("span size outside of range\n");
+        return null;
+    }
+```
+*NOTICE* that the Config.java file contains different configuration parameters which the user may change and perhaps find the ideal configuration.
+ 
