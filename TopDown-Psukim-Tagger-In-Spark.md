@@ -37,6 +37,55 @@ private List<Document> searchByAllMeans(Span s, String text) {
         return docs;
     }
 ```
+```java
+ private List<Document> filterOutExtremeEdits(List<Document> docs, Span s) {
+        if(Config.MAX_EDITS > 1){
+            return docs;
+        }
+        if(s.size()> Config.EXTREME_EDITS_FILTER_CANDIDATE){
+            return docs;
+        }
+        List<Document> filtered_docs = new ArrayList<>();
+        for(Document d : docs) {
+            Double diffGrade = 0.0;
+            String[] docWords = d.getFields().get(0).stringValue().split("\\s+");
+            String[] spanWords = s.getTextFormatted().split("\\s+");
+            int numOfWords = spanWords.length;
+
+            //find starting index:
+            int starting_idx = getStartingIndex( docWords, spanWords);
+            if (starting_idx == -1) {
+                break;
+            }
+            docWords = extractSpanFromStartingIdx(numOfWords, docWords, starting_idx);
+            for (int i = 0; i < numOfWords; i++) {
+                String spanWord = spanWords[i];
+                if (spanWord.length() < Config.MIN_WORD_LENGTH_FOR_FUZZY) {
+                    continue;
+                }
+                char[] docChars = docWords[i].toCharArray();
+                char[] spanChars = spanWord.toCharArray();
+                if (docChars.length == spanChars.length) {
+                    // Edit = letter change or No change at all
+                    diffGrade = calcDiffGradeReplaceLetter(diffGrade, numOfWords, docChars, spanChars);
+                } else if (docChars.length > spanChars.length) {
+                    // Edit = letter was added to the orig. first letter on docChars that doest match spanChars in the j'th
+                    // index is the added letter.
+                    diffGrade = calcDiffGradeAddLetter(diffGrade, numOfWords, docChars, spanChars);
+                } else {
+                    // Edit = letter was deleted from the orig. first letter on docChars that doest match spanChars in the j'th
+                    // index - indicates that spanChars[j] is the deleted letter
+                    diffGrade = calcDiffGradeDeleteLetter(diffGrade, numOfWords, docChars, spanChars);
+                }
+            }
+            if (diffGrade <= Config.MAXIMUM_DIFF_GRADE) {
+                filtered_docs.add(d);
+            }
+        }
+        return filtered_docs;
+    }
+```
+
 2. Mark the indexes of the n-grams if we found a tag so we won’t search the intersecting and sub n-grams.
 ```java
 private void markSpanSegment(int spanStart , int spanSize){
