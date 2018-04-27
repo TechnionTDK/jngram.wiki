@@ -147,23 +147,85 @@ Besides the run time both Algorithms give pretty similar outcome with a slight a
 # Spark
 ### Run the app on spark
 
-1. First we setup work environment for spark and HDFS follow the steps here: jbs-spark-java/Documentation/JBS-SPARK.pdf.
-    
-    *NOTICE:* you need to setup spark (get masters and slaves) , setup hadoop on master, run the script on the desired text to make it "sparkable" and then move this new file into hdfs.
+#### Setup Spark enviroment
 
-2. Because we're working with Lucene index we had trouble loading the index from HDFS files so we worked around it by placing the index files on every slaves local File System.
+Our master machine is called: `_tdkstdsparkmaster_.`
 
-     * the files need to be located on the same path in every slave and in master, and needs to be relative to the project. 
+In order to work with the cluster you have to connect to the master using your favorite SSH client (we recommend using MobaXterm), few issues you need to be aware of:
 
-     * *Example*: we located the files on master at  */home/svitak/gitProjects/spanthera/tools/luceneIndex/tanach/* and it's the same path in slaves also.
-3. git pull the repository on master and build JbsSparkMekorot App by using this command:
+1. Make sure you have a username and password to access the machine!
 
-    *mvn clean install -DskipTests*
+2. In order to connect directly to the machine you need to be inside the Technion network. To get around that limitation:
 
-    this command will create a jar file that you will run.
-4. Run the jar file with this command:
+3. Connect to `_csl2.cs.technion.ac.il_` and then use `_ssh username@tdkstdsparkmaster_`
 
-    */usr/local/spark/bin/spark-submit --class "apps.jbsmekorot2spark.jbsmekorotApp" --master spark://tdkstdsparkmaster:7077 ./target/spanthera-1.0-jar-with-dependencies.jar `<path to hdfs input files directory- should be without nested dirs>`  `<path to local index files>` `<local path to output folder>`*
+4. After you connected to the tdkstdsparkmaster we need to set some variables for the environment in order to configure Spark:
+
+   Open the `_.bashrc_` file to edit and Add the next lines of code to the end of the file:
+
+   `_export HADOOP_HOME=/usr/local/Hadoop_`
+
+   `_export PATH=$PATH:/usr/local/hadoop/bin_`
+
+   `_export LD_LIBRARY_PATH=/usr/local/hadoop/lib/native/:$LD_LIBRARY_PATH_`
+
+   `_export SPARK_HOME=/usr/local/spark_`
+
+   `_export PYTHONPATH=$SPARK_HOME/python/:$PYTHONPATH_`
+
+   `_export PYTHONPATH=$SPARK_HOME/python/lib/py4j-0.10.4-src.zip:$PYTHONPATH_`
+
+5. Save and exit.
+
+6. Run the command: `_source .bashrc_`
+
+#### Working with HDFS
+
+Now we need to start working with HDFS. The most important thing to remember is that HDFS is write once and read many times.
+
+So, our work with HDFS will rely on this principle meaning we will edit and store files locally and then load it
+to HDFS and work with them.
+
+1. Clone the jbs-text repo from git:
+    `_git clone https://github.com/TechnionTDK/jbs-text.git_`
+
+2. clone the Spanthera repo from git:
+    `_git clone https://github.com/TechnionTDK/spanthera.git_`
+
+3. Run the preprocessing script: ***TODO*** on the folder of jbs-text you want to work with (you can't run it on
+all jbs-text, just a folder with no sub-folders):
+
+    `_python3.5 PreProcessJsonForSpark.py <wanted folder>_`
+
+4. We need to create a directory for you in the HDFS:
+
+   _`hadoop fs -mkdir /user/<username>`_
+
+5. Now we load the proccessed jbs-text folder from step 3 into the HDFS.
+
+   _`hadoop fs -copyFromLocal <your directory to copy – local> /user/<username>`_
+
+P.S. If you want to edit a file: you edit it locally and then load it to the HDFS (as described in step 5).
+
+#### Tanach Index configuration
+
+Because we're working with Lucene index we had trouble loading the index from HDFS files so we worked around it by placing the index files on every slaves local File System.
+
+   * the files need to be located on the same path in every slave and in master, and needs to be relative to the project. 
+
+   * *Example*: we located the files on master at  _`/home/svitak/gitProjects/spanthera/tools/luceneIndex/tanach/`_ and it's the same path in slaves also.
+
+#### Running the app
+
+1. Get inside spanthera project in master and build maven project:
+
+    _`mvn clean install -DskipTests`_
+
+     this command will create a jar file that you will run.
+
+2. Run the jar file from the spanthera folder with this command:
+
+    _/usr/local/spark/bin/spark-submit --class "apps.jbsmekorot2spark.jbsmekorotApp" --master spark://tdkstdsparkmaster:7077 ./target/spanthera-1.0-jar-with-dependencies.jar `<path to hdfs input files directory- should be without nested dirs, the same from step 2.3>`  `<path to local index files>` `<local path to output folder>`_
 
 ### JbsSparkMekorot app on spark
 
@@ -188,9 +250,13 @@ public TaggerOutput findPsukimInDirectoryAux(String dirInputPath, String indexPa
 ```
 ### TopDown algorithm execution on spark
 
-Spark managed to significantly reduce the run time- from 12:58 min on a regular 32GB RAM machine to 04:11 min while running on 3 slaves and a master of spark.
+The run time on a regular 32GB RAM machine took 12:58 minutes while running on spark took ~17 minutes.
 
-By using Spark platform we reduced the run time by 67%!
+The results were unexpected since we thought that spark will reduce the run time significantly but we got the exact opposite.
+ 
+Our suspicion is that spark decided to run only on 1 cluster sincr the input file MEsilatYesharim was a small one with only 28 subjects.
+
+to check that theory we will try to run on other inputs- bigger ones.
 
 ### Running other taggers on spark
 
