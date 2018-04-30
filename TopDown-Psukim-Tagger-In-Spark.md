@@ -225,7 +225,7 @@ Because we're working with Lucene index we had trouble loading the index from HD
 
 2. Run the jar file from the spanthera folder with this command:
 
-    _/usr/local/spark/bin/spark-submit --class "apps.jbsmekorot2spark.jbsmekorotApp" --master spark://tdkstdsparkmaster:7077 ./target/spanthera-1.0-jar-with-dependencies.jar `<path to hdfs input files directory- should be without nested dirs, the same from step 2.3>`  `<path to local index files>` `<local path to output folder>`_
+    _`/usr/local/spark/bin/spark-submit --class "apps.jbsmekorot2spark.jbsmekorotApp" --master spark://tdkstdsparkmaster:7077 ./target/spanthera-1.0-jar-with-dependencies.jar <path to hdfs input files directory- should be without nested dirs, the same from step 2.3>  <path to local index files> <local path to output folder>`_
 
 ### JbsSparkMekorot app on spark
 
