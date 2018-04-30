@@ -149,7 +149,7 @@ Besides the run time both Algorithms give pretty similar outcome with a slight a
 
 #### Setup Spark enviroment
 
-Our master machine is called: `_tdkstdsparkmaster_.`
+Our master machine is called: _`tdkstdsparkmaster`_
 
 In order to work with the cluster you have to connect to the master using your favorite SSH client (we recommend using MobaXterm), few issues you need to be aware of:
 
@@ -157,27 +157,27 @@ In order to work with the cluster you have to connect to the master using your f
 
 2. In order to connect directly to the machine you need to be inside the Technion network. To get around that limitation:
 
-3. Connect to `_csl2.cs.technion.ac.il_` and then use `_ssh username@tdkstdsparkmaster_`
+3. Connect to _`csl2.cs.technion.ac.il`_ and then use _`ssh username@tdkstdsparkmaster`_
 
 4. After you connected to the tdkstdsparkmaster we need to set some variables for the environment in order to configure Spark:
 
-   Open the `_.bashrc_` file to edit and Add the next lines of code to the end of the file:
+   Open the _`.bashrc`_ file to edit and Add the next lines of code to the end of the file:
 
-   `_export HADOOP_HOME=/usr/local/Hadoop_`
+   _`export HADOOP_HOME=/usr/local/Hadoop`_
 
-   `_export PATH=$PATH:/usr/local/hadoop/bin_`
+   _`export PATH=$PATH:/usr/local/hadoop/bin`_
 
-   `_export LD_LIBRARY_PATH=/usr/local/hadoop/lib/native/:$LD_LIBRARY_PATH_`
+   _`export LD_LIBRARY_PATH=/usr/local/hadoop/lib/native/:$LD_LIBRARY_PATH`_
 
-   `_export SPARK_HOME=/usr/local/spark_`
+   _`export SPARK_HOME=/usr/local/spark`_
 
-   `_export PYTHONPATH=$SPARK_HOME/python/:$PYTHONPATH_`
+   _`export PYTHONPATH=$SPARK_HOME/python/:$PYTHONPATH`_
 
-   `_export PYTHONPATH=$SPARK_HOME/python/lib/py4j-0.10.4-src.zip:$PYTHONPATH_`
+   _`export PYTHONPATH=$SPARK_HOME/python/lib/py4j-0.10.4-src.zip:$PYTHONPATH`_
 
 5. Save and exit.
 
-6. Run the command: `_source .bashrc_`
+6. Run the command: _`source .bashrc`_
 
 #### Working with HDFS
 
@@ -187,15 +187,15 @@ So, our work with HDFS will rely on this principle meaning we will edit and stor
 to HDFS and work with them.
 
 1. Clone the jbs-text repo from git:
-    `_git clone https://github.com/TechnionTDK/jbs-text.git_`
+    _`git clone https://github.com/TechnionTDK/jbs-text.git`_
 
 2. clone the Spanthera repo from git:
-    `_git clone https://github.com/TechnionTDK/spanthera.git_`
+    _`git clone https://github.com/TechnionTDK/spanthera.git`_
 
 3. Run the preprocessing script: ***TODO*** on the folder of jbs-text you want to work with (you can't run it on
 all jbs-text, just a folder with no sub-folders):
 
-    `_python3.5 PreProcessJsonForSpark.py <wanted folder>_`
+    _`python3.5 PreProcessJsonForSpark.py <wanted folder>`_
 
 4. We need to create a directory for you in the HDFS:
 
